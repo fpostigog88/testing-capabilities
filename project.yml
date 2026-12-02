@@ -22,3 +22,30 @@ targets:
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Save enhanced images without changing originals.
         MARKETING_VERSION: '0.1.1'
         CURRENT_PROJECT_VERSION: '2'
+  LocalEnhanceUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/UI]
+    dependencies:
+      - target: LocalEnhance
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.localenhance.uitests
+  LocalEnhanceIntentTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/Intent]
+    dependencies:
+      - target: LocalEnhance
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.localenhance.intenttests
+schemes:
+  LocalEnhance:
+    build:
+      targets:
+        LocalEnhance: all
+    test:
+      targets: [LocalEnhanceUITests, LocalEnhanceIntentTests]

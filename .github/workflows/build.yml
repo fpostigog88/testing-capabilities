@@ -8,7 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools
@@ -41,3 +41,19 @@ jobs:
           path: LocalEnhance.ipa
       - name: Core ML inference smoke test
         run: swift Tests/ModelSmoke.swift Models/RealESRGAN_x4.mlpackage
+      - name: Run the iPad photo flow and hosted App Intent tests
+        run: |
+          python3 Tests/Simulator/night.py
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; print(next(d["udid"] for runtime, ds in reversed(list(devices.items())) if "iOS-" in runtime and int(runtime.split("iOS-")[-1].split("-")[0]) >= 18 for d in ds if d["name"].startswith("iPad")))')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl addmedia "$DEVICE" Night.png
+          xcrun simctl privacy "$DEVICE" grant photos-add com.localenhance.personal
+          xcodebuild test -project LocalEnhance.xcodeproj -scheme LocalEnhance -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -parallel-testing-enabled NO -resultBundlePath iPad.xcresult
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iPad-simulator-evidence
+          path: |
+            Night.png
+            iPad.xcresult
