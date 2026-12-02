@@ -28,7 +28,7 @@ jobs:
       - name: Generate and compile iPad app
         run: |
           xcodegen generate
-          xcodebuild -project LocalEnhance.xcodeproj -scheme LocalEnhance -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedData build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          xcodebuild -project LocalEnhance.xcodeproj -scheme LocalEnhance -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload
