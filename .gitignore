@@ -1,0 +1,6 @@
+build/
+Payload/
+Models/
+.venv/
+*.ipa
+*.xcodeproj/

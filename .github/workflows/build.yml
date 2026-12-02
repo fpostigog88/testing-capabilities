@@ -1,0 +1,43 @@
+name: Build and test LocalEnhance
+on:
+  push:
+    branches: [localenhance-ipad-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          brew install xcodegen
+          python3 -m venv .venv
+          .venv/bin/pip install huggingface_hub
+      - name: Download pinned Core ML model
+        run: |
+          mkdir -p Models Sources/Resources
+          .venv/bin/python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download(repo_id='mlboydaisuke/Real-ESRGAN-x4-CoreML', revision='f1693203d7a0770ca7055cedfcbefb5260ee0561', allow_patterns=['RealESRGAN_x4.mlpackage/**'], local_dir='Models')
+          PY
+          test -f Models/RealESRGAN_x4.mlpackage/Manifest.json
+          curl --fail --location https://raw.githubusercontent.com/xinntao/Real-ESRGAN/master/LICENSE -o Sources/Resources/Real-ESRGAN-LICENSE.txt
+      - name: Generate and compile iPad app
+        run: |
+          xcodegen generate
+          xcodebuild -project LocalEnhance.xcodeproj -scheme LocalEnhance -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedData build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/LocalEnhance.app Payload/
+          test -d Payload/LocalEnhance.app/RealESRGAN_x4.mlmodelc
+          ditto -c -k --sequesterRsrc --keepParent Payload LocalEnhance.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LocalEnhance-unsigned
+          path: LocalEnhance.ipa
+      - name: Core ML inference smoke test
+        run: swift Tests/ModelSmoke.swift Models/RealESRGAN_x4.mlpackage
