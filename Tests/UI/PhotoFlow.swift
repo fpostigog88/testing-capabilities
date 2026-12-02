@@ -16,20 +16,10 @@ final class PhotoFlow: XCTestCase {
         let choose = app.buttons["Choose Photo"]
         XCTAssertTrue(choose.waitForExistence(timeout: 30))
         choose.tap()
-        let leaves = app.descendants(matching: .any).matching(NSPredicate(
-            format: "label BEGINSWITH[c] 'Photo,' AND NOT (label CONTAINS[c] ', Photo,')"))
-        guard leaves.firstMatch.waitForExistence(timeout: 30) else {
-            capture("Picker")
-            XCTFail("No thumbnail: " + app.debugDescription)
-            return
-        }
-        let candidates = leaves.allElementsBoundByIndex.filter { $0.isHittable }
-        guard let photo = candidates.sorted(by: { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }).first else {
-            capture("Picker")
-            XCTFail("No tappable thumbnail: " + app.debugDescription)
-            return
-        }
-        photo.tap()
+        let photos = app.images.matching(identifier: "PXGGridLayout-Info")
+        let first = photos.firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 30), app.debugDescription)
+        first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let ready = app.staticTexts["Ready."]
         XCTAssertTrue(ready.waitForExistence(timeout: 30), app.debugDescription)
         capture("Before")

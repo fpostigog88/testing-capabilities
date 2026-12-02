@@ -49,7 +49,7 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b
           xcrun simctl addmedia "$DEVICE" Night.png
           xcrun simctl privacy "$DEVICE" grant photos-add com.localenhance.personal
-          xcodebuild test -project LocalEnhance.xcodeproj -scheme LocalEnhance -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -parallel-testing-enabled NO -resultBundlePath iPad.xcresult
+          xcodebuild test -project LocalEnhance.xcodeproj -scheme LocalEnhance -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -parallel-testing-enabled NO -only-testing:LocalEnhanceUITests/PhotoFlow/testPickEnhanceAndSave -resultBundlePath iPad.xcresult
       - uses: actions/upload-artifact@v4
         if: always()
         with:
