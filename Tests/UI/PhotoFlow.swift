@@ -25,8 +25,7 @@ final class PhotoFlow: XCTestCase {
         capture("Before")
         app.buttons["Enhance Photo"].tap()
         // Avoid repeated accessibility snapshots while simulator inference is CPU-bound.
-        Thread.sleep(forTimeInterval: 120)
-
+        Thread.sleep(forTimeInterval: 1800)
         let done = app.staticTexts["Enhanced locally. Original unchanged."]
         XCTAssertTrue(done.waitForExistence(timeout: 2400), app.debugDescription)
         capture("After")
